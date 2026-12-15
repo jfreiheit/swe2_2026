@@ -19,6 +19,13 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * @author J.Freiheit
+ * @version 1.0
+ *
+ * Controller for user related requests
+ * REST-API endpoints <code>/user</code>
+ */
 @RestController
 @RequestMapping("/user")
 public class UserController
@@ -28,6 +35,12 @@ public class UserController
     private final PasswordEncoder passwordEncoder;
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
 
+    /**
+     * Constructor for UserController
+     * @param userRepository UserRepository
+     * @param roleRepository RoleRepository
+     * @param passwordEncoder PasswordEncoder
+     */
     public UserController(UserRepository userRepository,
                           RoleRepository roleRepository,
                           PasswordEncoder passwordEncoder)
@@ -48,6 +61,25 @@ public class UserController
         return new ResponseEntity(result, HttpStatus.OK);
     }
 
+    /**
+     * Register a new user
+     * @param userRequestDTO {@link UserRequestDTO}
+     *                       {
+     *                           "email": "string",
+     *                           "account": "string",
+     *                           "password": "string"
+     *                       }
+     * @return ResponseEntity{@code <User>}
+     *     {
+     *         "id": "string",
+     *         "email": "string",
+     *         "account": "string",
+     *         "role": {
+     *             "id": "string",
+     *             "role": "string"
+     *         }
+     *     }
+     */
     @PostMapping
     @RequestMapping("/register")
     public ResponseEntity<User> registerUser(@RequestBody UserRequestDTO userRequestDTO)
@@ -76,10 +108,10 @@ public class UserController
     @RequestMapping("/login")
     public ResponseEntity<User> loginUser(@RequestBody UserRequestDTO userRequestDTO)
     {
-         Optional<User> searchUser = userRepository.findByEmailOrAccount(
-                 userRequestDTO.email(),
-                 userRequestDTO.account()
-         );
+        Optional<User> searchUser = userRepository.findByEmailOrAccount(
+                userRequestDTO.email(),
+                userRequestDTO.account()
+        );
         if(searchUser.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
