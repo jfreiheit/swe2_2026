@@ -31,7 +31,7 @@ class UserRepositoryPostgresTest {
     private RoleRepository roleRepository;
 
     private User newUser(String username, String email) {
-        Role admin = roleRepository.findByName("admin").orElseThrow();
+        Role admin = roleRepository.findByName("ADMIN").orElseThrow();
         User user = new User();
         user.setUsername(username);
         user.setEmail(email);
