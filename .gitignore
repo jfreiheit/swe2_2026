@@ -232,3 +232,8 @@ dist
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,node,java,angular
 
+
+### iCloud Drive ###
+# Konfliktkopien wie "UserServiceTest 2.java" oder "src 2/"
+* [2-9].*
+* [2-9]/
