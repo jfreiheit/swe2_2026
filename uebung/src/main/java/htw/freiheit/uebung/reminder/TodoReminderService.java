@@ -1,53 +1,71 @@
 package htw.freiheit.uebung.reminder;
 
+import htw.freiheit.uebung.entity.Priority;
 import htw.freiheit.uebung.entity.Todo;
 import htw.freiheit.uebung.repository.TodoRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class TodoReminderService {
 
     private final TodoRepository todoRepository;
-    private final Set<Long> remindedTodoIds = new HashSet<>();
+    private final ReminderMessageFormatter formatter;
+    private final Map<Priority, ReminderChannel> channels = new EnumMap<>(Priority.class);
+    private final Clock clock;
+    private final Set<Long> remindedTodoIds = ConcurrentHashMap.newKeySet();
 
-    public TodoReminderService(TodoRepository todoRepository) {
+    /**
+     * OCP: Spring übergibt alle Beans vom Typ ReminderChannel. Ein neuer Kanal ist eine neue Klasse,
+     * dieser Service bleibt unverändert.
+     */
+    public TodoReminderService(TodoRepository todoRepository, ReminderMessageFormatter formatter,
+                               List<ReminderChannel> channels, Clock clock) {
         this.todoRepository = todoRepository;
+        this.formatter = formatter;
+        this.clock = clock;
+        for (ReminderChannel channel : channels) {
+            if (this.channels.put(channel.priority(), channel) != null) {
+                throw new IllegalStateException("Mehr als ein Kanal für Priorität " + channel.priority());
+            }
+        }
+        // Fail Fast: Eine fehlende Zuordnung fällt beim Start auf, nicht erst beim ersten Todo dieser Priorität.
+        Arrays.stream(Priority.values())
+                .filter(priority -> !this.channels.containsKey(priority))
+                .findAny()
+                .ifPresent(priority -> {
+                    throw new IllegalStateException("Kein Kanal für Priorität " + priority);
+                });
     }
 
     /**
-     * Liefert alle überfälligen Todos.
+     * Liefert alle überfälligen Todos, für die noch keine Erinnerung verschickt wurde.
+     * POLA: Die Methode verändert nichts.
      */
     public List<Todo> getOverdueTodos() {
-        List<Todo> result = new ArrayList<>();
-        for (Todo todo : todoRepository.findAll()) {
-            if (!todo.isDone() && todo.getDueDate() != null && todo.getDueDate().isBefore(LocalDate.now())
-                    && !todo.getCreator().getRole().getName().equals("ADMIN")
-                    && !remindedTodoIds.contains(todo.getId())) {
-                result.add(todo);
-                remindedTodoIds.add(todo.getId());
-            }
-        }
-        return result;
+        LocalDate today = LocalDate.now(clock);
+        return todoRepository.findAll().stream()
+                .filter(todo -> todo.needsReminder(today))
+                .filter(todo -> !remindedTodoIds.contains(todo.getId()))
+                .toList();
     }
 
     /**
-     * Zählt alle überfälligen Todos.
+     * Zählt alle überfälligen Todos (dieselbe Regel wie oben, siehe Todo.isOverdue()).
      */
     public long countOverdueTodos() {
-        long count = 0;
-        for (Todo todo : todoRepository.findAll()) {
-            if (!todo.isDone() && todo.getDueDate() != null && !todo.getDueDate().isAfter(LocalDate.now())) {
-                count++;
-            }
-        }
-        return count;
+        LocalDate today = LocalDate.now(clock);
+        return todoRepository.findAll().stream()
+                .filter(todo -> todo.isOverdue(today))
+                .count();
     }
 
     /**
@@ -57,27 +75,8 @@ public class TodoReminderService {
     public int sendReminders() {
         int sent = 0;
         for (Todo todo : getOverdueTodos()) {
-            long days = ChronoUnit.DAYS.between(todo.getDueDate(), LocalDate.now());
-            String text = "Hallo " + todo.getCreator().getUsername() + ", Ihr Todo \"" + todo.getTitle()
-                    + "\" ist seit " + days + " Tag(en) überfällig.";
-            if (todo.getDescription() != null && !todo.getDescription().isBlank()) {
-                text = text + " Beschreibung: " + todo.getDescription();
-            }
-
-            String channel;
-            switch (todo.getPriority()) {
-                case HIGH -> channel = "SMS";
-                case MEDIUM -> channel = "EMAIL";
-                default -> channel = "CONSOLE";
-            }
-
-            if (channel.equals("EMAIL")) {
-                new EmailChannel().send(todo.getCreator().getEmail(), "Erinnerung: " + todo.getTitle(), text);
-            } else if (channel.equals("SMS")) {
-                new SmsChannel().send(todo.getCreator().getUsername(), null, text);
-            } else {
-                System.out.println("[KONSOLE] " + text);
-            }
+            channels.get(todo.getPriority()).send(todo.getCreator(), formatter.format(todo));
+            remindedTodoIds.add(todo.getId());   // erst nach erfolgreichem Versand merken
             sent++;
         }
         return sent;

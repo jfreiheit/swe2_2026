@@ -33,6 +33,11 @@ public class User {
     public User() {
     }
 
+    /** Administratoren bekommen keine Erinnerungen. Tell, Don't Ask: Wer fragt, muss die Rolle nicht kennen. */
+    public boolean receivesReminders() {
+        return role == null || !role.isAdmin();
+    }
+
     public Long getId() {
         return id;
     }

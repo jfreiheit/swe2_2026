@@ -90,6 +90,16 @@ public class Todo {
         return done;
     }
 
+    /** Die eine maßgebliche Regel für „überfällig“ (DRY): offen und Fälligkeit vor dem angegebenen Tag. */
+    public boolean isOverdue(LocalDate today) {
+        return !done && dueDate != null && dueDate.isBefore(today);
+    }
+
+    /** Überfällig und der Ersteller bekommt Erinnerungen. Spricht nur mit dem direkten Nachbarn creator (LoD). */
+    public boolean needsReminder(LocalDate today) {
+        return isOverdue(today) && creator.receivesReminders();
+    }
+
     public void setDone(boolean done) {
         this.done = done;
     }

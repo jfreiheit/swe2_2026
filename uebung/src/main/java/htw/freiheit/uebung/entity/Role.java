@@ -25,6 +25,13 @@ public class Role {
         this.name = name;
     }
 
+    /** Name der Administrationsrolle: die eine maßgebliche Stelle (DRY). */
+    public static final String ADMIN = "ADMIN";
+
+    public boolean isAdmin() {
+        return ADMIN.equals(name);
+    }
+
     public Long getId() {
         return id;
     }

@@ -92,8 +92,16 @@ class TodoReminderServiceCharacterizationTest {
         assertThat(reminderService.sendReminders()).isZero();
     }
 
+    // Verhalten bewusst geändert (Schritt DRY): Vorher zählte die Methode auch das heute fällige Todo
+    // mit (5). Jetzt gilt überall dieselbe Regel Todo.isOverdue(): Fälligkeit vor heute, auch für Admins.
     @Test
-    void countOverdueTodos_CurrentBehavior() {
-        assertThat(reminderService.countOverdueTodos()).isEqualTo(5);
+    void countOverdueTodos_ShouldUseTheSameRuleAsTheReminders() {
+        assertThat(reminderService.countOverdueTodos()).isEqualTo(4);
+    }
+
+    @Test
+    void getOverdueTodos_ShouldNotChangeAnything() {
+        assertThat(reminderService.getOverdueTodos()).hasSize(3);
+        assertThat(reminderService.sendReminders()).isEqualTo(3);
     }
 }
