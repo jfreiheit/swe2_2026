@@ -55,7 +55,7 @@ class UserControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        adminId = roleRepository.findByName("admin").orElseThrow().getId();
+        adminId = roleRepository.findByName("ADMIN").orElseThrow().getId();
     }
 
     private ResultActions postUser(UserRequestDTO request) throws Exception {
@@ -73,7 +73,7 @@ class UserControllerIntegrationTest {
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.username", is("anna")))
                 .andExpect(jsonPath("$.email", is("anna@htw-berlin.de")))
-                .andExpect(jsonPath("$.role.name", is("admin")))
+                .andExpect(jsonPath("$.role.name", is("ADMIN")))
                 .andExpect(jsonPath("$.password").doesNotExist());
 
         List<User> users = userRepository.findAll();

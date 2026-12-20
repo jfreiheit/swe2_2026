@@ -23,7 +23,7 @@ class UserRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        admin = entityManager.persist(new Role("admin"));
+        admin = entityManager.persist(new Role("ADMIN"));
     }
 
     private User persistUser(String username, String email) {
@@ -47,7 +47,7 @@ class UserRepositoryTest {
         // Assert
         assertThat(found).isNotSameAs(anna);
         assertThat(found.getUsername()).isEqualTo("anna");
-        assertThat(found.getRole().getName()).isEqualTo("admin");
+        assertThat(found.getRole().getName()).isEqualTo("ADMIN");
     }
 
     @Test
@@ -73,7 +73,7 @@ class UserRepositoryTest {
     @Test
     void existsByRoleId_WhenRoleIsUnused_ShouldReturnFalse() {
         // Arrange
-        Role user = entityManager.persistAndFlush(new Role("user"));
+        Role user = entityManager.persistAndFlush(new Role("USER"));
         persistUser("anna", "anna@htw-berlin.de");
 
         // Act + Assert
