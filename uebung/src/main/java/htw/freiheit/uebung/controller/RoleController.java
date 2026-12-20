@@ -1,7 +1,9 @@
 package htw.freiheit.uebung.controller;
 
-import htw.freiheit.uebung.entity.Role;
+import htw.freiheit.uebung.dto.RoleRequestDTO;
+import htw.freiheit.uebung.dto.RoleResponseDTO;
 import htw.freiheit.uebung.service.RoleService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,12 +25,12 @@ public class RoleController {
     }
 
     @PostMapping
-    public ResponseEntity<Role> createRole(@RequestBody Role role) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(roleService.createRole(role));
+    public ResponseEntity<RoleResponseDTO> createRole(@Valid @RequestBody RoleRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(roleService.createRole(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<Role>> getAllRoles() {
+    public ResponseEntity<List<RoleResponseDTO>> getAllRoles() {
         return ResponseEntity.ok(roleService.getAllRoles());
     }
 }

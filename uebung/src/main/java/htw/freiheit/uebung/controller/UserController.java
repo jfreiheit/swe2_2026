@@ -4,6 +4,7 @@ import htw.freiheit.uebung.dto.LoginRequestDTO;
 import htw.freiheit.uebung.dto.UserRequestDTO;
 import htw.freiheit.uebung.dto.UserResponseDTO;
 import htw.freiheit.uebung.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +24,7 @@ public class UserController {
     }
 
     @PostMapping("/user")
-    public ResponseEntity<UserResponseDTO> registerUser(@RequestBody UserRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.registerUser(request));
     }
 
@@ -33,7 +34,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponseDTO> login(@RequestBody LoginRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> login(@Valid @RequestBody LoginRequestDTO request) {
         return ResponseEntity.ok(userService.login(request.username(), request.password()));
     }
 }

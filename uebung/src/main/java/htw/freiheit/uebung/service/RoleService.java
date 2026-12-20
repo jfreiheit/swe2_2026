@@ -1,5 +1,7 @@
 package htw.freiheit.uebung.service;
 
+import htw.freiheit.uebung.dto.RoleRequestDTO;
+import htw.freiheit.uebung.dto.RoleResponseDTO;
 import htw.freiheit.uebung.entity.Role;
 import htw.freiheit.uebung.exception.ConflictException;
 import htw.freiheit.uebung.repository.RoleRepository;
@@ -19,14 +21,18 @@ public class RoleService {
         this.roleRepository = roleRepository;
     }
 
-    public Role createRole(Role role) {
-        if (roleRepository.existsByName(role.getName())) {
-            throw new ConflictException("Rolle existiert bereits: " + role.getName());
+    public RoleResponseDTO createRole(RoleRequestDTO request) {
+        if (roleRepository.existsByName(request.name())) {
+            throw new ConflictException("Rolle existiert bereits: " + request.name());
         }
-        return roleRepository.save(role);
+        return toResponse(roleRepository.save(new Role(request.name())));
     }
 
-    public List<Role> getAllRoles() {
-        return roleRepository.findAll();
+    public List<RoleResponseDTO> getAllRoles() {
+        return roleRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    private RoleResponseDTO toResponse(Role role) {
+        return new RoleResponseDTO(role.getId(), role.getName());
     }
 }
