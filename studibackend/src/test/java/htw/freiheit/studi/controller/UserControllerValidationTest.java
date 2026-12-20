@@ -70,7 +70,7 @@ class UserControllerValidationTest {
 
     @Test
     void updateUser_WithoutPassword_ShouldBeAccepted() {
-        UserResponseDTO anna = new UserResponseDTO(1L, "anna", "anna@htw-berlin.de", new RoleResponseDTO(1L, "user"));
+        UserResponseDTO anna = new UserResponseDTO(1L, "anna", "anna@htw-berlin.de", new RoleResponseDTO(1L, "USER"));
         when(userService.update(eq(1L), any(UserRequestDTO.class))).thenReturn(anna);
         String json = """
                 {"username": "anna", "email": "anna@htw-berlin.de", "roleId": 1}
