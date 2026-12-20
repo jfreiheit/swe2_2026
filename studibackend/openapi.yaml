@@ -292,11 +292,11 @@ components:
       properties:
         name:
           type: string
-          description: Eindeutiger Name der Rolle (nur Kleinbuchstaben)
-          example: tutor
+          description: Eindeutiger Name der Rolle (nur Großbuchstaben)
+          example: TUTOR
           maxLength: 30
           minLength: 0
-          pattern: "^[a-z]*$"
+          pattern: "^[A-Z]*$"
       required:
       - name
     RoleResponseDTO:
@@ -310,7 +310,7 @@ components:
           example: 1
         name:
           type: string
-          example: user
+          example: USER
       required:
       - id
       - name
