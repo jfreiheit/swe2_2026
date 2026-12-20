@@ -39,6 +39,16 @@ public class UserService {
         return userRepository.findById(id).map(this::toResponse);
     }
 
+    /**
+     * Prüft Benutzername und Passwort. Ein unbekannter Benutzername und ein falsches Passwort
+     * führen zum selben Ergebnis (leeres Optional), damit die Antwort nicht verrät, was falsch war.
+     */
+    public Optional<UserResponseDTO> login(String username, String password) {
+        return userRepository.findByUsername(username)
+                .filter(user -> user.getPassword().equals(password))
+                .map(this::toResponse);
+    }
+
     private UserResponseDTO toResponse(User user) {
         return new UserResponseDTO(user.getId(), user.getUsername(), user.getEmail(), user.getRole().getName());
     }
