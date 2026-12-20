@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -110,6 +111,7 @@ class UserControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser  // GET /user/{id} verlangt seit Übung 8b eine Anmeldung
     void getUserById_WithExistingId_ShouldReturnUser() throws Exception {
         MvcResult result = postUser(aUser().build())
                 .andExpect(status().isCreated())
@@ -122,6 +124,7 @@ class UserControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser
     void getUserById_WithUnknownId_ShouldReturnNotFound() throws Exception {
         mockMvc.perform(get("/user/{id}", 999))
                 .andExpect(status().isNotFound())

@@ -1,5 +1,6 @@
 package htw.freiheit.uebung.controller;
 
+import htw.freiheit.uebung.config.SecurityConfig;
 import htw.freiheit.uebung.dto.UserRequestDTO;
 import htw.freiheit.uebung.dto.UserResponseDTO;
 import htw.freiheit.uebung.exception.AuthenticationFailedException;
@@ -8,8 +9,10 @@ import htw.freiheit.uebung.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -21,6 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(UserController.class)
+@Import(SecurityConfig.class)  // dieselben Regeln wie in der laufenden Anwendung
 class UserControllerWebMvcTest {
 
     @Autowired
@@ -74,6 +78,7 @@ class UserControllerWebMvcTest {
     }
 
     @Test
+    @WithMockUser
     void getUserById_WhenUserExists_ShouldReturnUser() {
         when(userService.getUserById(1L)).thenReturn(anna);
 
@@ -84,6 +89,7 @@ class UserControllerWebMvcTest {
     }
 
     @Test
+    @WithMockUser
     void getUserById_WhenUserDoesNotExist_ShouldReturnNotFound() {
         when(userService.getUserById(42L)).thenThrow(new ResourceNotFoundException("User", 42L));
 
@@ -105,5 +111,13 @@ class UserControllerWebMvcTest {
                 .hasStatus(HttpStatus.UNAUTHORIZED)
                 .bodyJson()
                 .extractingPath("$.title").isEqualTo("Anmeldung fehlgeschlagen");
+    }
+
+    @Test
+    void getUserById_WithoutAuthentication_ShouldReturnUnauthorized() {
+        assertThat(mvc.get().uri("/user/{id}", 1))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
+
+        verify(userService, never()).getUserById(any());
     }
 }
