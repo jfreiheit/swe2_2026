@@ -18,7 +18,7 @@ public class RoleSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        for (String name : List.of("user", "admin")) {
+        for (String name : List.of("USER", "ADMIN")) {
             if (roleRepository.findByName(name).isEmpty()) {
                 roleRepository.save(new Role(name));
             }
