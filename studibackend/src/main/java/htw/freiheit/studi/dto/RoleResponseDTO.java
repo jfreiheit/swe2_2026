@@ -8,6 +8,6 @@ public record RoleResponseDTO(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         Long id,
 
-        @Schema(example = "user", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(example = "USER", requiredMode = Schema.RequiredMode.REQUIRED)
         String name) {
 }

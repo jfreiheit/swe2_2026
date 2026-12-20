@@ -7,9 +7,9 @@ import jakarta.validation.constraints.Size;
 
 @Schema(description = "Daten zum Anlegen einer Rolle")
 public record RoleRequestDTO(
-        @Schema(description = "Eindeutiger Name der Rolle (nur Kleinbuchstaben)", example = "tutor")
+        @Schema(description = "Eindeutiger Name der Rolle (nur Großbuchstaben)", example = "TUTOR")
         @NotBlank(message = "Rollenname darf nicht leer sein")
         @Size(max = 30, message = "Rollenname darf höchstens 30 Zeichen lang sein")
-        @Pattern(regexp = "^[a-z]*$", message = "Rollenname darf nur Kleinbuchstaben enthalten")
+        @Pattern(regexp = "^[A-Z]*$", message = "Rollenname darf nur Großbuchstaben enthalten")
         String name) {
 }
