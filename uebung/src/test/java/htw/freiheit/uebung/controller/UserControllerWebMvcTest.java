@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 
 @WebMvcTest(UserController.class)
 @Import(SecurityConfig.class)  // dieselben Regeln wie in der laufenden Anwendung
@@ -116,7 +117,21 @@ class UserControllerWebMvcTest {
     @Test
     void getUserById_WithoutAuthentication_ShouldReturnUnauthorized() {
         assertThat(mvc.get().uri("/user/{id}", 1))
-                .hasStatus(HttpStatus.UNAUTHORIZED);
+                .hasStatus(HttpStatus.UNAUTHORIZED)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .extractingPath("$.title").isEqualTo("Nicht angemeldet");
+
+        verify(userService, never()).getUserById(any());
+    }
+
+    @Test
+    void getUserById_WithWrongCredentials_ShouldReturnProblemDetail() {
+        assertThat(mvc.get().uri("/user/{id}", 1).with(httpBasic("user", "falsch")))
+                .hasStatus(HttpStatus.UNAUTHORIZED)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson()
+                .extractingPath("$.instance").isEqualTo("/user/1");
 
         verify(userService, never()).getUserById(any());
     }
