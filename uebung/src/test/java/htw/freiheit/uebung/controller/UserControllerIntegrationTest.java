@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
+import static htw.freiheit.uebung.controller.UserTestData.aUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -70,7 +71,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void registerUser_WithValidData_ShouldReturnCreated() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        postUser(aUser().build())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.username", is("anna")))
@@ -83,25 +84,25 @@ class UserControllerIntegrationTest {
 
     @Test
     void registerUser_WithExistingUsername_ShouldReturnConflict() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        postUser(aUser().build())
                 .andExpect(status().isCreated());
 
-        postUser(new UserRequestDTO("anna", "geheim456", "andere@htw-berlin.de"))
+        postUser(aUser().withEmail("andere@htw-berlin.de").build())
                 .andExpect(status().isConflict());
     }
 
     @Test
     void registerUser_WithExistingEmail_ShouldReturnConflict() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        postUser(aUser().build())
                 .andExpect(status().isCreated());
 
-        postUser(new UserRequestDTO("bert", "geheim456", "anna@htw-berlin.de"))
+        postUser(aUser().withUsername("bert").build())
                 .andExpect(status().isConflict());
     }
 
     @Test
     void registerUser_WithInvalidData_ShouldReturnBadRequest() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "keine-mail"))
+        postUser(aUser().withEmail("keine-mail").build())
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.email").exists());
 
@@ -110,7 +111,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void getUserById_WithExistingId_ShouldReturnUser() throws Exception {
-        MvcResult result = postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        MvcResult result = postUser(aUser().build())
                 .andExpect(status().isCreated())
                 .andReturn();
         Integer id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
@@ -129,7 +130,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void login_WithValidCredentials_ShouldReturnOk() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        postUser(aUser().build())
                 .andExpect(status().isCreated());
 
         postLogin(new LoginRequestDTO("anna", "geheim123"))
@@ -140,7 +141,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void login_WithWrongPassword_ShouldReturnUnauthorized() throws Exception {
-        postUser(new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de"))
+        postUser(aUser().build())
                 .andExpect(status().isCreated());
 
         postLogin(new LoginRequestDTO("anna", "falsch123"))

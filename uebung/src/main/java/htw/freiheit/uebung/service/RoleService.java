@@ -25,14 +25,10 @@ public class RoleService {
         if (roleRepository.existsByName(request.name())) {
             throw new ConflictException("Rolle existiert bereits: " + request.name());
         }
-        return toResponse(roleRepository.save(new Role(request.name())));
+        return RoleResponseDTO.from(roleRepository.save(new Role(request.name())));
     }
 
     public List<RoleResponseDTO> getAllRoles() {
-        return roleRepository.findAll().stream().map(this::toResponse).toList();
-    }
-
-    private RoleResponseDTO toResponse(Role role) {
-        return new RoleResponseDTO(role.getId(), role.getName());
+        return roleRepository.findAll().stream().map(RoleResponseDTO::from).toList();
     }
 }

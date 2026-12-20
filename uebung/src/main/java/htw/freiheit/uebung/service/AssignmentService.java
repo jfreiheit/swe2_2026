@@ -47,7 +47,7 @@ public class AssignmentService {
         }
         return userTodoRepository.findByUserId(userId).stream()
                 .map(UserTodo::getTodo)
-                .map(todo -> new TodoResponseDTO(todo.getId(), todo.getTitle(), todo.getCreator().getUsername()))
+                .map(TodoResponseDTO::from)
                 .toList();
     }
 
@@ -58,8 +58,7 @@ public class AssignmentService {
         // DTOs statt Entitäten: Eine List<User> enthielte in der Antwort auch die Passwörter
         return userTodoRepository.findByTodoId(todoId).stream()
                 .map(UserTodo::getUser)
-                .map(user -> new UserResponseDTO(user.getId(), user.getUsername(), user.getEmail(),
-                        user.getRole().getName()))
+                .map(UserResponseDTO::from)
                 .toList();
     }
 

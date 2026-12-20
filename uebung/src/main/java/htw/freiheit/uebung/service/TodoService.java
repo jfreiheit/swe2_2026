@@ -2,6 +2,7 @@ package htw.freiheit.uebung.service;
 
 import htw.freiheit.uebung.dto.TodoRequestDTO;
 import htw.freiheit.uebung.dto.TodoResponseDTO;
+import htw.freiheit.uebung.entity.Priority;
 import htw.freiheit.uebung.entity.Todo;
 import htw.freiheit.uebung.entity.User;
 import htw.freiheit.uebung.exception.ResourceNotFoundException;
@@ -30,16 +31,21 @@ public class TodoService {
     public TodoResponseDTO createTodo(TodoRequestDTO request) {
         User creator = userRepository.findById(request.creatorId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", request.creatorId()));
-        return toResponse(todoRepository.save(new Todo(request.title(), creator)));
+        Todo todo = Todo.builder(request.title(), creator)
+                .description(request.description())
+                .dueDate(request.dueDate())
+                .priority(request.priority() != null ? request.priority() : Priority.MEDIUM)
+                .build();
+        return TodoResponseDTO.from(todoRepository.save(todo));
     }
 
     public List<TodoResponseDTO> getAllTodos() {
-        return todoRepository.findAll().stream().map(this::toResponse).toList();
+        return todoRepository.findAll().stream().map(TodoResponseDTO::from).toList();
     }
 
     public TodoResponseDTO getTodoById(Long id) {
         return todoRepository.findById(id)
-                .map(this::toResponse)
+                .map(TodoResponseDTO::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Todo", id));
     }
 
@@ -54,9 +60,5 @@ public class TodoService {
         }
         userTodoRepository.deleteByTodoId(id);
         todoRepository.deleteById(id);
-    }
-
-    private TodoResponseDTO toResponse(Todo todo) {
-        return new TodoResponseDTO(todo.getId(), todo.getTitle(), todo.getCreator().getUsername());
     }
 }

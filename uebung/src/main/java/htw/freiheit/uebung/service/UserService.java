@@ -39,12 +39,12 @@ public class UserService {
         user.setEmail(request.email());
         user.setRole(role);
 
-        return toResponse(userRepository.save(user));
+        return UserResponseDTO.from(userRepository.save(user));
     }
 
     public UserResponseDTO getUserById(Long id) {
         return userRepository.findById(id)
-                .map(this::toResponse)
+                .map(UserResponseDTO::from)
                 .orElseThrow(() -> new ResourceNotFoundException("User", id));
     }
 
@@ -55,11 +55,7 @@ public class UserService {
     public UserResponseDTO login(String username, String password) {
         return userRepository.findByUsername(username)
                 .filter(user -> user.getPassword().equals(password))
-                .map(this::toResponse)
+                .map(UserResponseDTO::from)
                 .orElseThrow(AuthenticationFailedException::new);
-    }
-
-    private UserResponseDTO toResponse(User user) {
-        return new UserResponseDTO(user.getId(), user.getUsername(), user.getEmail(), user.getRole().getName());
     }
 }
