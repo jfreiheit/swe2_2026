@@ -1,6 +1,7 @@
 package htw.freiheit.uebung.service;
 
 import htw.freiheit.uebung.entity.Role;
+import htw.freiheit.uebung.exception.ConflictException;
 import htw.freiheit.uebung.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,9 @@ public class RoleService {
     }
 
     public Role createRole(Role role) {
+        if (roleRepository.existsByName(role.getName())) {
+            throw new ConflictException("Rolle existiert bereits: " + role.getName());
+        }
         return roleRepository.save(role);
     }
 

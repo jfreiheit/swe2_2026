@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// Ohne @RequestMapping("/user") an der Klasse, weil POST /login nicht unter /user liegt
+// Nur noch der Gut-Fall: Fehler beantwortet der GlobalExceptionHandler
 @RestController
 public class UserController {
 
@@ -29,15 +29,11 @@ public class UserController {
 
     @GetMapping("/user/{id}")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
-        return userService.getUserById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
     @PostMapping("/login")
     public ResponseEntity<UserResponseDTO> login(@RequestBody LoginRequestDTO request) {
-        return userService.login(request.username(), request.password())
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        return ResponseEntity.ok(userService.login(request.username(), request.password()));
     }
 }
