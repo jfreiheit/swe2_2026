@@ -46,7 +46,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        admin = new Role("admin");
+        admin = new Role("ADMIN");
         admin.setId(2L);
         request = new UserRequestDTO("anna", "geheim123", "anna@htw-berlin.de", 2L);
     }
@@ -76,7 +76,7 @@ class UserServiceTest {
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.username()).isEqualTo("anna");
-        assertThat(response.role().name()).isEqualTo("admin");
+        assertThat(response.role().name()).isEqualTo("ADMIN");
     }
 
     @Test
