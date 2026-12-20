@@ -14,6 +14,13 @@ public class ResourceNotFoundException extends RuntimeException {
         this.id = id;
     }
 
+    /** Für Ressourcen ohne eigene ID, z.B. eine Zuweisung, die durch zwei IDs bestimmt ist. */
+    public ResourceNotFoundException(String message) {
+        super(message);
+        this.resource = null;
+        this.id = null;
+    }
+
     public String getResource() {
         return resource;
     }
