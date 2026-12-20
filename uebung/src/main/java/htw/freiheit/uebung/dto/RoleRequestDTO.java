@@ -1,13 +1,13 @@
 package htw.freiheit.uebung.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * Request Body für POST /role.
- */
+@Schema(description = "Daten zum Anlegen einer Rolle")
 public record RoleRequestDTO(
+        @Schema(description = "Eindeutiger Rollenname (nur Großbuchstaben)", example = "TUTOR")
         @NotBlank(message = "Rollenname darf nicht leer sein")
         @Size(max = 30, message = "Rollenname darf höchstens 30 Zeichen lang sein")
         @Pattern(regexp = "^[A-Z]*$", message = "Rollenname darf nur Großbuchstaben enthalten")
