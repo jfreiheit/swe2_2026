@@ -275,7 +275,7 @@ components:
         name:
           type: string
           description: Eindeutiger Name der Rolle
-          example: tutor
+          example: TUTOR
       required:
       - name
     RoleResponseDTO:
@@ -289,7 +289,7 @@ components:
           example: 1
         name:
           type: string
-          example: user
+          example: USER
       required:
       - id
       - name

@@ -30,7 +30,7 @@ class UserControllerWebMvcTest {
     private UserService userService;
 
     private final UserResponseDTO anna =
-            new UserResponseDTO(1L, "anna", "anna@htw-berlin.de", new RoleResponseDTO(2L, "admin"));
+            new UserResponseDTO(1L, "anna", "anna@htw-berlin.de", new RoleResponseDTO(2L, "ADMIN"));
 
     @Test
     void createUser_WithValidJson_ShouldReturnCreatedAndUser() {
@@ -63,7 +63,7 @@ class UserControllerWebMvcTest {
         assertThat(mvc.get().uri("/user"))
                 .hasStatusOk()
                 .bodyJson()
-                .extractingPath("$[0].role.name").isEqualTo("admin");
+                .extractingPath("$[0].role.name").isEqualTo("ADMIN");
     }
 
     @Test
