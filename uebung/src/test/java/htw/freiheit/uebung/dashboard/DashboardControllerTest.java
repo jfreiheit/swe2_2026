@@ -77,6 +77,17 @@ class DashboardControllerTest {
                 .andExpect(jsonPath("$.next[*].title", contains("Bericht schreiben", "Folien lesen")));
     }
 
+    /** Ticket 2: Sobald ein Todo kein Fälligkeitsdatum hat, liefert das Dashboard 500. */
+    @Test
+    void dashboard_WithTodoWithoutDueDate_ShouldListItLast() throws Exception {
+        saveTodo(anna, "Irgendwann", null, Priority.LOW);
+        saveTodo(anna, "Morgen", today.plusDays(1), Priority.MEDIUM);
+
+        mockMvc.perform(get("/dashboard/anna"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.next[*].title", contains("Morgen", "Irgendwann")));
+    }
+
     @Test
     void dashboard_WithUnknownUser_ShouldReturnNotFound() throws Exception {
         mockMvc.perform(get("/dashboard/niemand"))

@@ -40,7 +40,8 @@ public class DashboardService {
         List<Todo> open = todoRepository.findAll().stream()
                 .filter(todo -> !todo.isDone())
                 .filter(todo -> priority == null || todo.getPriority() == priority)
-                .sorted(Comparator.comparing(Todo::getDueDate))
+                // Todos ohne Fälligkeitsdatum ans Ende, sonst NullPointerException beim Vergleichen
+                .sorted(Comparator.comparing(Todo::getDueDate, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
         long overdue = open.stream().filter(todo -> todo.isOverdue(today)).count();
         List<TodoResponseDTO> next = open.stream().limit(NEXT_TODOS).map(TodoResponseDTO::from).toList();
