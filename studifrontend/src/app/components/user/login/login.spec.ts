@@ -42,6 +42,27 @@ describe('Login', () => {
     expect(button.disabled).toBe(true);
   });
 
+  test('ruft bei ungültigem Formular login() nicht auf', () => {
+    component.loginForm.setValue({ username: '', password: '' });
+
+    component.onSubmit();
+
+    expect(userService.login).not.toHaveBeenCalled();
+  });
+
+  test('zeigt das Passwort nach Klick auf das Auge im Klartext', async () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      'input[formcontrolname=password]',
+    );
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector('button[matsuffix]');
+    expect(input.type).toBe('password');
+
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(input.type).toBe('text');
+  });
+
   test('speichert nach erfolgreichem Login den Token und navigiert zu /student', () => {
     userService.login.mockReturnValue(
       of({
