@@ -88,6 +88,18 @@ class DashboardControllerTest {
                 .andExpect(jsonPath("$.next[*].title", contains("Morgen", "Irgendwann")));
     }
 
+    /** Ticket 3: ?priority=HIGH wird ignoriert, das Dashboard zeigt alle Prioritäten. */
+    @Test
+    void dashboard_WithPriority_ShouldShowOnlyThatPriority() throws Exception {
+        saveTodo(anna, "Wichtig", today.plusDays(1), Priority.HIGH);
+        saveTodo(anna, "Unwichtig", today.plusDays(2), Priority.LOW);
+
+        mockMvc.perform(get("/dashboard/anna").param("priority", "HIGH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.openCount").value(1))
+                .andExpect(jsonPath("$.next[*].title", contains("Wichtig")));
+    }
+
     @Test
     void dashboard_WithUnknownUser_ShouldReturnNotFound() throws Exception {
         mockMvc.perform(get("/dashboard/niemand"))

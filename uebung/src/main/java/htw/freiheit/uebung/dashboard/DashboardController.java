@@ -23,7 +23,7 @@ public class DashboardController {
      */
     @GetMapping("/{username}")
     public ResponseEntity<DashboardDTO> dashboard(@PathVariable String username,
-                                                  @RequestParam(name = "prio", required = false) Priority priority) {
+                                                  @RequestParam(required = false) Priority priority) {
         return ResponseEntity.ok(dashboardService.dashboardFor(username, priority));
     }
 }
