@@ -145,6 +145,38 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void createStudent_WithInvalidData_ShouldReturn400WithFieldErrors() {
+        assertThat(mvc.post().uri("/student")
+                .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"vorname": "Maria", "matrikelnummer": "x", "semester": -3}
+                        """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errors")
+                .asMap().containsOnlyKeys("nachname", "matrikelnummer", "semester");
+    }
+
+    @Test
+    void updateStudent_WithEmptyBody_ShouldKeepValues() {
+        Long id = studentRepository.findAll().getFirst().getId();
+        assertThat(mvc.patch().uri("/student/{id}", id)
+                .header(HttpHeaders.AUTHORIZATION, bearer("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.nachname").isEqualTo("Müller");
+    }
+
+    @Test
+    void login_WithTooLongPassword_ShouldReturn400() {
+        assertThat(mvc.post().uri("/user/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"anna\", \"password\": \"" + "x".repeat(100) + "\"}"))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void getUsers_AsUser_ShouldReturn403() {
         assertThat(mvc.get().uri("/user").header(HttpHeaders.AUTHORIZATION, bearer("USER")))
                 .hasStatus(HttpStatus.FORBIDDEN);
