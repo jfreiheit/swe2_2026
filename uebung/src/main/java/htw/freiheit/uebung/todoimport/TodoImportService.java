@@ -53,8 +53,8 @@ public class TodoImportService {
         todoRepository.save(row.toTodo(creator));
     }
 
-    /** Nummer der Zeile in der Fehlermeldung. index 0 ist die erste Datenzeile. */
+    /** Zeilennummer wie im Editor: Die Kopfzeile ist Zeile 1, die erste Datenzeile (index 0) Zeile 2. */
     private static int lineNumber(int index) {
-        return index + 1;
+        return index + 2;
     }
 }

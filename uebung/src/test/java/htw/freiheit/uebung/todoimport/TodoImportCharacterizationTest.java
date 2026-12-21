@@ -31,8 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Charakterisierungstest: hält das Verhalten von POST /todo/import fest, wie es VOR dem Umbau ist,
- * auch die Fehler. Er muss nach jedem Schritt des Refactorings unverändert grün bleiben.
+ * Charakterisierungstest für POST /todo/import. Er hielt das Verhalten VOR dem Umbau fest, auch die
+ * Fehler, und blieb beim Refactoring unverändert grün. Die Fehler wurden danach in fix-Commits behoben.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -87,9 +87,9 @@ class TodoImportCharacterizationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.imported").value(2))
                 .andExpect(jsonPath("$.errors", contains(
-                        "Zeile 3: Titel zu kurz",
-                        "Zeile 4: Nutzer niemand unbekannt",
-                        "Zeile 5: Datum liegt in der Vergangenheit")));
+                        "Zeile 4: Titel zu kurz",
+                        "Zeile 5: Nutzer niemand unbekannt",
+                        "Zeile 6: Datum liegt in der Vergangenheit")));
 
         Todo exercise = savedTodo("Übung 10 bearbeiten");
         assertThat(exercise.getDueDate()).isEqualTo(LocalDate.of(2099, 1, 15));
@@ -105,8 +105,8 @@ class TodoImportCharacterizationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.imported").value(3))
                 .andExpect(jsonPath("$.errors", contains(
-                        "Zeile 3: Titel zu kurz",
-                        "Zeile 4: Nutzer niemand unbekannt")));
+                        "Zeile 4: Titel zu kurz",
+                        "Zeile 5: Nutzer niemand unbekannt")));
 
         assertThat(savedTodo("Alte Aufgabe").getDueDate()).isEqualTo(LocalDate.of(2020, 1, 1));
     }
@@ -119,7 +119,7 @@ class TodoImportCharacterizationTest {
                 .andExpect(jsonPath("$.errors", empty()));
     }
 
-    // Die folgenden Tests halten Fehler fest. Sie werden erst NACH dem Refactoring
+    // Die folgenden Tests hielten zunächst Fehler fest. Nach dem Refactoring wurden sie
     // in eigenen fix-Commits auf das gewünschte Verhalten geändert.
 
     @Test
@@ -137,7 +137,7 @@ class TodoImportCharacterizationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.imported").value(1))
                 .andExpect(jsonPath("$.errors", contains(
-                        "Zeile 1: zu wenige Spalten, erwartet title;creator;dueDate;priority")));
+                        "Zeile 2: zu wenige Spalten, erwartet title;creator;dueDate;priority")));
     }
 
     @Test
@@ -145,7 +145,7 @@ class TodoImportCharacterizationTest {
         importCsv(HEADER + "Termin;anna;15.01.2099;2\n")
                 .andExpect(jsonPath("$.imported").value(0))
                 .andExpect(jsonPath("$.errors", contains(
-                        "Zeile 1: ungültiges Datum 15.01.2099, erwartet JJJJ-MM-TT")));
+                        "Zeile 2: ungültiges Datum 15.01.2099, erwartet JJJJ-MM-TT")));
     }
 
     @Test
@@ -153,7 +153,7 @@ class TodoImportCharacterizationTest {
         importCsv(HEADER + "Wichtig;anna;;hoch\n")
                 .andExpect(jsonPath("$.imported").value(0))
                 .andExpect(jsonPath("$.errors", contains(
-                        "Zeile 1: ungültige Priorität hoch, erlaubt sind 1, 2 oder 3")));
+                        "Zeile 2: ungültige Priorität hoch, erlaubt sind 1, 2 oder 3")));
     }
 
     @Test
@@ -161,6 +161,6 @@ class TodoImportCharacterizationTest {
         String longTitle = "x".repeat(101);
         importCsv(HEADER + longTitle + ";anna;;2\n" + "x".repeat(100) + ";anna;;2\n")
                 .andExpect(jsonPath("$.imported").value(1))
-                .andExpect(jsonPath("$.errors", contains("Zeile 1: Titel zu lang")));
+                .andExpect(jsonPath("$.errors", contains("Zeile 2: Titel zu lang")));
     }
 }
