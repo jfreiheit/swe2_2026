@@ -52,17 +52,23 @@ class TodoCsvParser {
         if (columns.length <= DUE_DATE || columns[DUE_DATE].isBlank()) {
             return null;
         }
+        String value = columns[DUE_DATE].trim();
         try {
-            return LocalDate.parse(columns[DUE_DATE]);
+            return LocalDate.parse(value);
         } catch (DateTimeParseException e) {
-            return null; // TODO #10: ungültiges Datum melden statt verschlucken
+            throw new ImportException("ungültiges Datum " + value + ", erwartet JJJJ-MM-TT");
         }
     }
 
     private Priority priority(String[] columns) {
-        if (columns.length <= PRIORITY) {
+        if (columns.length <= PRIORITY || columns[PRIORITY].isBlank()) {
             return Priority.MEDIUM;
         }
-        return PRIORITY_CODES.getOrDefault(columns[PRIORITY], Priority.MEDIUM);
+        String value = columns[PRIORITY].trim();
+        Priority priority = PRIORITY_CODES.get(value);
+        if (priority == null) {
+            throw new ImportException("ungültige Priorität " + value + ", erlaubt sind 1, 2 oder 3");
+        }
+        return priority;
     }
 }

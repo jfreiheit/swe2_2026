@@ -141,20 +141,19 @@ class TodoImportCharacterizationTest {
     }
 
     @Test
-    void importCsv_WithInvalidDate_ImportsTheTodoWithoutDate() throws Exception {
+    void importCsv_WithInvalidDate_ShouldReportTheLine() throws Exception {
         importCsv(HEADER + "Termin;anna;15.01.2099;2\n")
-                .andExpect(jsonPath("$.imported").value(1))
-                .andExpect(jsonPath("$.errors", empty()));
-
-        assertThat(savedTodo("Termin").getDueDate()).isNull();
+                .andExpect(jsonPath("$.imported").value(0))
+                .andExpect(jsonPath("$.errors", contains(
+                        "Zeile 1: ungültiges Datum 15.01.2099, erwartet JJJJ-MM-TT")));
     }
 
     @Test
-    void importCsv_WithInvalidPriority_ImportsTheTodoWithMedium() throws Exception {
+    void importCsv_WithInvalidPriority_ShouldReportTheLine() throws Exception {
         importCsv(HEADER + "Wichtig;anna;;hoch\n")
-                .andExpect(jsonPath("$.imported").value(1));
-
-        assertThat(savedTodo("Wichtig").getPriority()).isEqualTo(Priority.MEDIUM);
+                .andExpect(jsonPath("$.imported").value(0))
+                .andExpect(jsonPath("$.errors", contains(
+                        "Zeile 1: ungültige Priorität hoch, erlaubt sind 1, 2 oder 3")));
     }
 
     @Test
