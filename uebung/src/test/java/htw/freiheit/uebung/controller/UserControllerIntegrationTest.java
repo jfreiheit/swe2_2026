@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -78,7 +79,9 @@ class UserControllerIntegrationTest {
                 .andExpect(jsonPath("$.username", is("anna")))
                 .andExpect(jsonPath("$.email", is("anna@htw-berlin.de")))
                 .andExpect(jsonPath("$.role", is("USER")))
-                .andExpect(jsonPath("$.password").doesNotExist());
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andExpect(header().string("Location",
+                        "http://localhost/user/" + userRepository.findAll().getFirst().getId()));
 
         assertThat(userRepository.count()).isEqualTo(1);
     }
