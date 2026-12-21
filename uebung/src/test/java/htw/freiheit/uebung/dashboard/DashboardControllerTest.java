@@ -100,6 +100,20 @@ class DashboardControllerTest {
                 .andExpect(jsonPath("$.next[*].title", contains("Wichtig")));
     }
 
+    /** Ticket 4: Das Dashboard von anna zählt auch die Todos anderer Nutzer mit. */
+    @Test
+    void dashboard_ShouldOnlyContainTodosOfTheUser() throws Exception {
+        User ben = createUser("ben");
+        saveTodo(anna, "Annas Todo", today.plusDays(1), Priority.MEDIUM);
+        saveTodo(ben, "Bens Todo", today.minusDays(1), Priority.MEDIUM);
+
+        mockMvc.perform(get("/dashboard/anna"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.openCount").value(1))
+                .andExpect(jsonPath("$.overdueCount").value(0))
+                .andExpect(jsonPath("$.next[*].title", contains("Annas Todo")));
+    }
+
     @Test
     void dashboard_WithUnknownUser_ShouldReturnNotFound() throws Exception {
         mockMvc.perform(get("/dashboard/niemand"))

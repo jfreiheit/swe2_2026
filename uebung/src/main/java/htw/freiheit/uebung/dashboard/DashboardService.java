@@ -37,8 +37,7 @@ public class DashboardService {
             throw new ResourceNotFoundException("Nutzer nicht gefunden: " + username);
         }
         LocalDate today = LocalDate.now(clock);
-        List<Todo> open = todoRepository.findAll().stream()
-                .filter(todo -> !todo.isDone())
+        List<Todo> open = todoRepository.findByCreatorUsernameAndDoneFalse(username).stream()
                 .filter(todo -> priority == null || todo.getPriority() == priority)
                 // Todos ohne Fälligkeitsdatum ans Ende, sonst NullPointerException beim Vergleichen
                 .sorted(Comparator.comparing(Todo::getDueDate, Comparator.nullsLast(Comparator.naturalOrder())))

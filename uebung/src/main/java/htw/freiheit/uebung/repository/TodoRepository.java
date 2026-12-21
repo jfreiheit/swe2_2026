@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface TodoRepository extends JpaRepository<Todo, Long> {
 
     /** Filter sind optional: Ist ein Parameter null, schränkt er die Auswahl nicht ein. */
@@ -17,4 +19,7 @@ public interface TodoRepository extends JpaRepository<Todo, Long> {
               and (:priority is null or t.priority = :priority)
             """)
     Page<Todo> search(@Param("done") Boolean done, @Param("priority") Priority priority, Pageable pageable);
+
+    /** Die offenen Todos eines Nutzers; Spring Data leitet die Abfrage aus dem Namen ab. */
+    List<Todo> findByCreatorUsernameAndDoneFalse(String username);
 }
