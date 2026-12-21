@@ -132,9 +132,12 @@ class TodoImportCharacterizationTest {
     }
 
     @Test
-    void importCsv_WithMissingColumn_ShouldFailWith500() throws Exception {
-        importCsv(HEADER + "Nur ein Titel\n")
-                .andExpect(status().isInternalServerError());
+    void importCsv_WithMissingColumn_ShouldReportTheLine() throws Exception {
+        importCsv(HEADER + "Nur ein Titel\nFolien lesen;anna\n")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imported").value(1))
+                .andExpect(jsonPath("$.errors", contains(
+                        "Zeile 1: zu wenige Spalten, erwartet title;creator;dueDate;priority")));
     }
 
     @Test

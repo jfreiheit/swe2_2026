@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Unit-Test ohne Spring: Der Parser kennt nur das Format. */
 class TodoCsvParserTest {
@@ -31,5 +32,15 @@ class TodoCsvParserTest {
 
         assertThat(row.dueDate()).isNull();
         assertThat(row.priority()).isEqualTo(Priority.MEDIUM);
+    }
+
+    @Test
+    void parseLine_WithMissingOrEmptyCreator_ShouldThrow() {
+        assertThatThrownBy(() -> parser.parseLine("Nur ein Titel"))
+                .isInstanceOf(ImportException.class).hasMessageStartingWith("zu wenige Spalten");
+        assertThatThrownBy(() -> parser.parseLine(";"))
+                .isInstanceOf(ImportException.class).hasMessageStartingWith("zu wenige Spalten");
+        assertThatThrownBy(() -> parser.parseLine("Folien lesen; ;2099-01-15"))
+                .isInstanceOf(ImportException.class).hasMessage("Nutzer fehlt");
     }
 }

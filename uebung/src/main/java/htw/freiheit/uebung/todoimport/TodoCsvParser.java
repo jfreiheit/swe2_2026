@@ -34,11 +34,17 @@ class TodoCsvParser {
 
     TodoCsvRow parseLine(String line) {
         String[] columns = line.split(COLUMN_SEPARATOR);
+        if (columns.length <= CREATOR) {
+            throw new ImportException("zu wenige Spalten, erwartet title;creator;dueDate;priority");
+        }
         String title = columns[TITLE].trim();
         if (title.length() < Todo.TITLE_MIN_LENGTH) {
             throw new ImportException("Titel zu kurz");
         }
         String creator = columns[CREATOR].trim();
+        if (creator.isEmpty()) {
+            throw new ImportException("Nutzer fehlt");
+        }
         return new TodoCsvRow(title, creator, dueDate(columns), priority(columns));
     }
 
