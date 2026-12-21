@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +16,6 @@ import java.util.Map;
 @Component
 class TodoCsvParser {
 
-    private static final String LINE_SEPARATOR = "\n";
     private static final String COLUMN_SEPARATOR = ";";
     private static final int TITLE = 0;
     private static final int CREATOR = 1;
@@ -29,10 +27,9 @@ class TodoCsvParser {
             "2", Priority.MEDIUM,
             "3", Priority.HIGH);
 
-    /** Alle Zeilen ohne die Kopfzeile. */
+    /** Alle Zeilen ohne die Kopfzeile. lines() erkennt \n, \r\n und \r als Zeilenende. */
     List<String> dataLines(String csv) {
-        String[] lines = csv.split(LINE_SEPARATOR);
-        return Arrays.asList(lines).subList(Math.min(1, lines.length), lines.length);
+        return csv.lines().skip(1).toList();
     }
 
     TodoCsvRow parseLine(String line) {

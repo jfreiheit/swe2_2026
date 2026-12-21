@@ -123,12 +123,12 @@ class TodoImportCharacterizationTest {
     // in eigenen fix-Commits auf das gewünschte Verhalten geändert.
 
     @Test
-    void importCsv_WithWindowsLineEndings_LosesThePriority() throws Exception {
+    void importCsv_WithWindowsLineEndings_ShouldKeepThePriority() throws Exception {
         importCsv(exampleCsv().replace("\n", "\r\n"))
                 .andExpect(jsonPath("$.imported").value(2));
 
-        assertThat(savedTodo("Übung 10 bearbeiten").getPriority()).isEqualTo(Priority.MEDIUM);
-        assertThat(savedTodo("Folien lesen").getPriority()).isEqualTo(Priority.MEDIUM);
+        assertThat(savedTodo("Übung 10 bearbeiten").getPriority()).isEqualTo(Priority.HIGH);
+        assertThat(savedTodo("Folien lesen").getPriority()).isEqualTo(Priority.LOW);
     }
 
     @Test
