@@ -65,6 +65,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /** Sicherheitsnetz: keine Details an den Client, alles ins Log. */
+    /** Unbekanntes Feld in ?sort=… : Fehler des Clients (400), nicht des Servers (500). */
+    @ExceptionHandler(InvalidSortException.class)
+    public ProblemDetail handleInvalidSort(InvalidSortException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Ungültige Sortierung");
+        return problem;
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex, HttpServletRequest request) {
         LOG.error("Unerwarteter Fehler bei {} {}", request.getMethod(), request.getRequestURI(), ex);

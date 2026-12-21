@@ -5,10 +5,14 @@ import htw.freiheit.uebung.dto.TodoResponseDTO;
 import htw.freiheit.uebung.entity.Priority;
 import htw.freiheit.uebung.entity.Todo;
 import htw.freiheit.uebung.entity.User;
+import htw.freiheit.uebung.exception.InvalidSortException;
 import htw.freiheit.uebung.exception.ResourceNotFoundException;
 import htw.freiheit.uebung.repository.TodoRepository;
 import htw.freiheit.uebung.repository.UserRepository;
 import htw.freiheit.uebung.repository.UserTodoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,8 +43,19 @@ public class TodoService {
         return TodoResponseDTO.from(todoRepository.save(todo));
     }
 
-    public List<TodoResponseDTO> getAllTodos() {
-        return todoRepository.findAll().stream().map(TodoResponseDTO::from).toList();
+    /** Nur nach diesen Feldern darf sortiert werden, sonst z.B. sort=creator.password. */
+    static final List<String> SORTABLE_FIELDS = List.of("id", "title", "dueDate", "priority", "done");
+
+    /** Eine Seite Todos, optional gefiltert nach done und priority (null = kein Filter). */
+    public Page<TodoResponseDTO> getTodos(Boolean done, Priority priority, Pageable pageable) {
+        pageable.getSort().stream()
+                .map(Sort.Order::getProperty)
+                .filter(property -> !SORTABLE_FIELDS.contains(property))
+                .findFirst()
+                .ifPresent(property -> {
+                    throw new InvalidSortException(property, SORTABLE_FIELDS);
+                });
+        return todoRepository.search(done, priority, pageable).map(TodoResponseDTO::from);
     }
 
     public TodoResponseDTO getTodoById(Long id) {
