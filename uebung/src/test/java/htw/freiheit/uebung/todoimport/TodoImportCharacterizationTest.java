@@ -157,9 +157,10 @@ class TodoImportCharacterizationTest {
     }
 
     @Test
-    void importCsv_WithTitleLongerThan100_ImportsTheTodo() throws Exception {
+    void importCsv_WithTitleLongerThan100_ShouldReportTheLine() throws Exception {
         String longTitle = "x".repeat(101);
-        importCsv(HEADER + longTitle + ";anna;;2\n")
-                .andExpect(jsonPath("$.imported").value(1));
+        importCsv(HEADER + longTitle + ";anna;;2\n" + "x".repeat(100) + ";anna;;2\n")
+                .andExpect(jsonPath("$.imported").value(1))
+                .andExpect(jsonPath("$.errors", contains("Zeile 1: Titel zu lang")));
     }
 }

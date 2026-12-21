@@ -41,6 +41,9 @@ class TodoCsvParser {
         if (title.length() < Todo.TITLE_MIN_LENGTH) {
             throw new ImportException("Titel zu kurz");
         }
+        if (title.length() > Todo.TITLE_MAX_LENGTH) {
+            throw new ImportException("Titel zu lang");
+        }
         String creator = columns[CREATOR].trim();
         if (creator.isEmpty()) {
             throw new ImportException("Nutzer fehlt");
