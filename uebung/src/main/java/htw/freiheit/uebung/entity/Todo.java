@@ -18,6 +18,10 @@ import java.time.LocalDate;
 @Table(name = "todos")
 public class Todo {
 
+    /** Regeln für den Titel, an einer Stelle (DRY): gelten für die API und für den CSV-Import. */
+    public static final int TITLE_MIN_LENGTH = 3;
+    public static final int TITLE_MAX_LENGTH = 100;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
