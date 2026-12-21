@@ -2,12 +2,17 @@ package htw.freiheit.studi.exception;
 
 import htw.freiheit.studi.controller.UserController;
 import htw.freiheit.studi.dto.UserRequestDTO;
+import htw.freiheit.studi.config.SecurityConfig;
+import htw.freiheit.studi.security.JwtUtil;
+import htw.freiheit.studi.service.LoginService;
 import htw.freiheit.studi.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -16,6 +21,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(UserController.class)
+@Import({SecurityConfig.class, JwtUtil.class})
+@WithMockUser(roles = "ADMIN")
 class GlobalExceptionHandlerTest {
 
     private static final String VALID_USER = """
@@ -27,6 +34,9 @@ class GlobalExceptionHandlerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private LoginService loginService;
 
     @Test
     void resourceNotFound_ShouldReturn404AsProblemDetail() {

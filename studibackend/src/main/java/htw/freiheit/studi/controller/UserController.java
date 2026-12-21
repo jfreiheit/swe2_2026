@@ -1,13 +1,17 @@
 package htw.freiheit.studi.controller;
 
+import htw.freiheit.studi.dto.LoginRequestDTO;
+import htw.freiheit.studi.dto.LoginResponseDTO;
 import htw.freiheit.studi.dto.UserRequestDTO;
 import htw.freiheit.studi.dto.UserResponseDTO;
+import htw.freiheit.studi.service.LoginService;
 import htw.freiheit.studi.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -25,13 +29,27 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/user")
-@Tag(name = "User", description = "Nutzer anlegen, lesen, ändern und löschen")
+@Tag(name = "User", description = "Login sowie Nutzer anlegen, lesen, ändern und löschen (nur ADMIN)")
 public class UserController {
 
     private final UserService userService;
+    private final LoginService loginService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, LoginService loginService) {
         this.userService = userService;
+        this.loginService = loginService;
+    }
+
+    @Operation(summary = "Login",
+            description = "Prüft Nutzername und Passwort und liefert ein JWT. Erreichbar ohne Anmeldung.")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "200", description = "Login erfolgreich, Token in der Antwort")
+    @ApiResponse(responseCode = "401", description = "Nutzername oder Passwort falsch",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request) {
+        return ResponseEntity.ok(loginService.login(request));
     }
 
     @Operation(summary = "Nutzer anlegen",
