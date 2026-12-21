@@ -8,7 +8,6 @@ import htw.freiheit.studi.repository.StudentRepository;
 import htw.freiheit.studi.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -18,10 +17,10 @@ import java.util.List;
  * Beispieldaten für die lokale Entwicklung mit dem Frontend {@code studifrontend}:
  * die Nutzer user1 und user2 (USER, Passwort pass1234), admin (ADMIN, Passwort admin123)
  * und 16 Studierende. Läuft nur im Profil {@code dev} und nur, wenn die Daten noch fehlen.
+ * Die Rollen selbst legt die Migration V2__rollen_einfuegen.sql an.
  */
 @Component
 @Profile("dev")
-@Order(2)
 public class DemoDataSeeder implements CommandLineRunner {
 
     private static final List<Student> STUDENTS = List.of(

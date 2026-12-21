@@ -19,11 +19,15 @@ class UserRepositoryTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private RoleRepository roleRepository;
+
     private Role admin;
 
     @BeforeEach
     void setUp() {
-        admin = entityManager.persist(new Role("ADMIN"));
+        // Die Rollen USER und ADMIN legt die Flyway-Migration V2 an.
+        admin = roleRepository.findByName("ADMIN").orElseThrow();
     }
 
     private User persistUser(String username, String email) {
@@ -73,10 +77,10 @@ class UserRepositoryTest {
     @Test
     void existsByRoleId_WhenRoleIsUnused_ShouldReturnFalse() {
         // Arrange
-        Role user = entityManager.persistAndFlush(new Role("USER"));
+        Role tutor = entityManager.persistAndFlush(new Role("TUTOR"));
         persistUser("anna", "anna@htw-berlin.de");
 
         // Act + Assert
-        assertThat(userRepository.existsByRoleId(user.getId())).isFalse();
+        assertThat(userRepository.existsByRoleId(tutor.getId())).isFalse();
     }
 }
