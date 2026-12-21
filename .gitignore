@@ -237,3 +237,6 @@ dist
 # Konfliktkopien wie "UserServiceTest 2.java" oder "src 2/"
 * [2-9].*
 * [2-9]/
+
+# Geheime Werte für den IntelliJ HTTP Client
+http-client.private.env.json

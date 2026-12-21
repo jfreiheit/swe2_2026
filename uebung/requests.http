@@ -1,0 +1,44 @@
+# Beispielanfragen für das Projekt uebung (IntelliJ HTTP Client).
+# Umgebung oben im Editor wählen (dev). Das Passwort steht in http-client.private.env.json,
+# die nicht ins Repository gehört: {"dev": {"password": "<Passwort aus dem Log beim Start>"}}
+
+### Health Check (ohne Anmeldung)
+GET {{host}}/actuator/health
+
+### Nutzer registrieren
+POST {{host}}/user
+Content-Type: application/json
+
+{
+  "username": "anna",
+  "password": "geheim123",
+  "email": "anna@htw-berlin.de"
+}
+
+### Todo anlegen: 201 mit Location-Header
+POST {{host}}/todo
+Content-Type: application/json
+Authorization: Basic user {{password}}
+
+{
+  "title": "Kapitel REST lesen",
+  "creatorId": 1,
+  "priority": "HIGH"
+}
+
+### Offene Todos, wichtigste zuerst, zweite Seite mit je 5 Einträgen
+GET {{host}}/todo?done=false&sort=priority,desc&page=1&size=5
+Authorization: Basic user {{password}}
+
+### Alle Pfade der Anwendung
+GET {{host}}/actuator/mappings
+Authorization: Basic user {{password}}
+
+### Web-Logging zur Laufzeit einschalten
+POST {{host}}/actuator/loggers/org.springframework.web
+Content-Type: application/json
+Authorization: Basic user {{password}}
+
+{
+  "configuredLevel": "DEBUG"
+}
