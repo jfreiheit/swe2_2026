@@ -32,6 +32,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/user", "/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
+                        // Health Check für Docker und Monitoring; alle übrigen Actuator-Endpunkte nur angemeldet
+                        .requestMatchers("/actuator/health").permitAll()
                         // ohne Anmeldung, aber der ApiKeyFilter verlangt einen API-Key
                         .requestMatchers(HttpMethod.POST, "/role").permitAll()
                         .anyRequest().authenticated())
