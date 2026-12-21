@@ -1,4 +1,4 @@
-package htw.freiheit.dashboard;
+package htw.freiheit.uebung.dashboard;
 
 import htw.freiheit.uebung.dto.TodoResponseDTO;
 
