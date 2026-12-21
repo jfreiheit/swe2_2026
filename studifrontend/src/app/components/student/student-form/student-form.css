@@ -1,0 +1,21 @@
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 1rem;
+}
+
+mat-form-field {
+  flex: 1 1 180px;
+}
+
+mat-form-field.semester {
+  flex: 0 1 110px;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding-top: 0.5rem;
+}

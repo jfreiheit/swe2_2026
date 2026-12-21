@@ -1,0 +1,27 @@
+<section class="card">
+  @if (isLoggedIn()) {
+    <h1>Hallo {{ username() }}!</h1>
+    <p>
+      Sie sind eingeloggt.
+      @if (isAdmin()) {
+        Als <strong>ADMIN</strong> dürfen Sie Studierende anlegen, ändern und löschen sowie neue
+        Nutzer anlegen.
+      } @else {
+        In der Rolle <strong>USER</strong> dürfen Sie die Studierenden ansehen, aber nicht ändern.
+      }
+    </p>
+    <a mat-flat-button routerLink="/student">Zu den Studierenden</a>
+  } @else {
+    <h1>Willkommen</h1>
+    <p>
+      Dieses Frontend spricht mit dem Backend <code>studibackend</code>. Loggen Sie sich ein, um die
+      Studierenden zu sehen.
+    </p>
+    <p class="hint">
+      Im Profil <code>dev</code> legt das Backend diese Nutzer an: <code>user1</code> und
+      <code>user2</code> (Passwort <code>pass1234</code>, Rolle USER) sowie
+      <code>admin</code> (Passwort <code>admin123</code>, Rolle ADMIN).
+    </p>
+    <a mat-flat-button routerLink="/login">Zum Login</a>
+  }
+</section>

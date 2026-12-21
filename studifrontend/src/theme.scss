@@ -1,0 +1,16 @@
+// Material-3-Theme fuer Angular Material (siehe https://material.angular.dev/guide/theming)
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}

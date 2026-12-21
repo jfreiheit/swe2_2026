@@ -1,0 +1,50 @@
+<section class="students-list">
+  <header class="list-header">
+    <h2>
+      Alle Studierenden <span class="count">{{ students().length }}</span>
+    </h2>
+    @if (isAdmin() && !showCreateForm()) {
+      <button mat-flat-button (click)="showCreateForm.set(true)">
+        <mat-icon>add</mat-icon>
+        Neue Studentin
+      </button>
+    }
+  </header>
+
+  @if (!isAdmin()) {
+    <p class="info">
+      Sie sind nicht in der Rolle ADMIN. Deshalb können Sie die Daten weder bearbeiten noch löschen.
+    </p>
+  }
+
+  @if (showCreateForm()) {
+    <div class="create-card">
+      <h3>Neue Studentin anlegen</h3>
+      <app-student-form
+        submitLabel="Anlegen"
+        (saved)="onCreate($event)"
+        (cancelled)="showCreateForm.set(false)"
+      />
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="info">Lade Studierende …</p>
+  }
+
+  @for (student of students(); track student.id) {
+    <app-detail-card
+      [student]="student"
+      (deleted)="onStudentDeleted($event)"
+      (updated)="onStudentUpdated($event)"
+    />
+  } @empty {
+    @if (!loading() && !error()) {
+      <p class="info">Noch keine Studierenden vorhanden.</p>
+    }
+  }
+</section>

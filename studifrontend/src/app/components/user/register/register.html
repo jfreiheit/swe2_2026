@@ -1,0 +1,57 @@
+<form
+  [formGroup]="registerForm"
+  #formDirective="ngForm"
+  (ngSubmit)="onSubmit(formDirective)"
+  class="form-card"
+>
+  <h2>Nutzer anlegen</h2>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Nutzername</mat-label>
+    <input matInput formControlName="username" autocomplete="off" />
+    @if (registerForm.controls.username.hasError('required')) {
+      <mat-error>Nutzername ist erforderlich</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>E-Mail</mat-label>
+    <input matInput type="email" formControlName="email" autocomplete="off" />
+    @if (registerForm.controls.email.hasError('required')) {
+      <mat-error>E-Mail ist erforderlich</mat-error>
+    } @else if (registerForm.controls.email.hasError('email')) {
+      <mat-error>Keine gültige E-Mail-Adresse</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Passwort</mat-label>
+    <input matInput type="password" formControlName="password" autocomplete="new-password" />
+    @if (registerForm.controls.password.hasError('required')) {
+      <mat-error>Passwort ist erforderlich</mat-error>
+    } @else if (registerForm.controls.password.hasError('minlength')) {
+      <mat-error>Mindestens 8 Zeichen</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Rolle</mat-label>
+    <mat-select formControlName="roleId">
+      @for (role of roles(); track role.id) {
+        <mat-option [value]="role.id">{{ role.name }}</mat-option>
+      }
+    </mat-select>
+    @if (registerForm.controls.roleId.hasError('min')) {
+      <mat-error>Bitte eine Rolle wählen</mat-error>
+    }
+  </mat-form-field>
+
+  @if (message()) {
+    <p class="success" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <button mat-flat-button type="submit" [disabled]="registerForm.invalid">Anlegen</button>
+</form>

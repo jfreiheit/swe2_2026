@@ -1,0 +1,41 @@
+<article class="student-card" [class.editing]="isEditMode()">
+  @if (isEditMode()) {
+    <app-student-form
+      [student]="student()"
+      (saved)="onSave($event)"
+      (cancelled)="isEditMode.set(false)"
+    />
+  } @else {
+    <div class="student-info">
+      <div class="student-name">{{ student().vorname }} {{ student().nachname }}</div>
+      <div class="student-details">
+        <span>Matrikel: {{ student().matrikelnummer }}</span>
+        <span>Semester: {{ student().semester }}</span>
+      </div>
+    </div>
+    @if (isAdmin()) {
+      <div class="student-actions">
+        <button
+          mat-icon-button
+          matTooltip="Bearbeiten"
+          aria-label="Bearbeiten"
+          (click)="isEditMode.set(true)"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="delete"
+          matTooltip="Löschen"
+          aria-label="Löschen"
+          (click)="onDelete()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</article>

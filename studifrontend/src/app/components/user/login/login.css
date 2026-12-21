@@ -1,0 +1,8 @@
+:host {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--htw-gruen-2);
+}

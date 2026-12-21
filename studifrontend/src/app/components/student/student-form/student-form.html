@@ -1,0 +1,40 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-form-field appearance="outline">
+    <mat-label>Vorname</mat-label>
+    <input matInput formControlName="vorname" />
+    @if (form.controls.vorname.hasError('required')) {
+      <mat-error>Vorname ist erforderlich</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Nachname</mat-label>
+    <input matInput formControlName="nachname" />
+    @if (form.controls.nachname.hasError('required')) {
+      <mat-error>Nachname ist erforderlich</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Matrikelnummer</mat-label>
+    <input matInput formControlName="matrikelnummer" placeholder="s0590001" />
+    @if (form.controls.matrikelnummer.hasError('required')) {
+      <mat-error>Matrikelnummer ist erforderlich</mat-error>
+    } @else if (form.controls.matrikelnummer.hasError('pattern')) {
+      <mat-error>Format: s0 und sechs Ziffern</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="semester">
+    <mat-label>Semester</mat-label>
+    <input matInput type="number" formControlName="semester" />
+    @if (form.controls.semester.invalid) {
+      <mat-error>1 bis 20</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-button type="button" (click)="cancelled.emit()">Abbrechen</button>
+    <button mat-flat-button type="submit" [disabled]="form.invalid">{{ submitLabel() }}</button>
+  </div>
+</form>

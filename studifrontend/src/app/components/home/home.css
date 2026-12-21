@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--htw-gruen-2);
+}
+
+.card {
+  max-width: 640px;
+  padding: 2rem 2.5rem;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  margin-bottom: 1rem;
+  font: var(--mat-sys-headline-medium);
+}
+
+p {
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.hint {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--htw-blau);
+  background-color: var(--htw-gruen-1);
+  font-size: 0.9rem;
+}

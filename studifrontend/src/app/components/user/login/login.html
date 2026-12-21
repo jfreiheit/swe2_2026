@@ -1,0 +1,39 @@
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form-card">
+  <h2>Login</h2>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Nutzername</mat-label>
+    <input matInput formControlName="username" autocomplete="username" />
+    @if (loginForm.controls.username.hasError('required')) {
+      <mat-error>Nutzername ist erforderlich</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Passwort</mat-label>
+    <input
+      matInput
+      formControlName="password"
+      autocomplete="current-password"
+      [type]="hidePassword() ? 'password' : 'text'"
+    />
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      (click)="hidePassword.set(!hidePassword())"
+      [attr.aria-label]="hidePassword() ? 'Passwort anzeigen' : 'Passwort verbergen'"
+    >
+      <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+    @if (loginForm.controls.password.hasError('required')) {
+      <mat-error>Passwort ist erforderlich</mat-error>
+    }
+  </mat-form-field>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <button mat-flat-button type="submit" [disabled]="loginForm.invalid || loading()">Login</button>
+</form>

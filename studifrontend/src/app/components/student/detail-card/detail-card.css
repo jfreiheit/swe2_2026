@@ -1,0 +1,46 @@
+.student-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.5rem;
+  background-color: white;
+  border-left: 4px solid var(--htw-blau);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.student-card.editing {
+  border-left-color: var(--htw-orange);
+}
+
+app-student-form {
+  flex: 1;
+}
+
+.student-name {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.student-details {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.student-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.delete {
+  color: var(--mat-sys-error);
+}
+
+.error {
+  flex-basis: 100%;
+}

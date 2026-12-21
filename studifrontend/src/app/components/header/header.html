@@ -1,0 +1,18 @@
+<header class="header">
+  <span class="logo">SWE2 &middot; Studis</span>
+  <app-nav />
+  <div class="user-section">
+    @if (isLoggedIn()) {
+      <span class="username">{{ username() }}</span>
+      <span class="role">{{ role() }}</span>
+    }
+    <button
+      mat-icon-button
+      (click)="toggleAuth()"
+      [matTooltip]="isLoggedIn() ? 'Logout' : 'Login'"
+      [attr.aria-label]="isLoggedIn() ? 'Logout' : 'Login'"
+    >
+      <mat-icon>{{ isLoggedIn() ? 'logout' : 'login' }}</mat-icon>
+    </button>
+  </div>
+</header>
