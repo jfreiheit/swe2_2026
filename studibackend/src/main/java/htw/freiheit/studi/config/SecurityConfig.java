@@ -24,7 +24,7 @@ import java.util.List;
  * Zugriffsregeln der API.
  *
  * <ul>
- *   <li>Login, API-Dokumentation und Swagger UI: ohne Anmeldung</li>
+ *   <li>Login, API-Dokumentation, Swagger UI und Healthcheck: ohne Anmeldung</li>
  *   <li>Studierende lesen: mit gültigem Token (Rolle USER oder ADMIN)</li>
  *   <li>Studierende anlegen, ändern, löschen sowie Nutzer und Rollen verwalten: nur ADMIN</li>
  * </ul>
@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/user/login").permitAll()
                         .requestMatchers(API_DOCS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/student", "/student/**").authenticated()
                         .requestMatchers("/student", "/student/**").hasRole(ADMIN)
                         .requestMatchers("/user", "/user/**", "/role", "/role/**").hasRole(ADMIN)

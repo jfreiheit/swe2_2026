@@ -51,6 +51,12 @@
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>3.2.0</version>
 		</dependency>
+		<!-- Healthcheck fuer Docker (siehe Kapitel Docker) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Datenbankmigrationen (siehe Kapitel Datenbankmigrationen) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

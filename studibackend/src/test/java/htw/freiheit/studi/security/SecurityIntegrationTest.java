@@ -99,6 +99,13 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void health_WithoutToken_ShouldBeUp() {
+        assertThat(mvc.get().uri("/actuator/health"))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.status").isEqualTo("UP");
+    }
+
+    @Test
     void getStudents_WithoutToken_ShouldReturn401() {
         assertThat(mvc.get().uri("/student")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
